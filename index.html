@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Curiosity" />
+  <meta name="theme-color" content="#faf8f3" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Daily Curiosity</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf8f3;
+      --bg2: #f1ede3;
+      --bg3: #e8e2d4;
+      --text: #1a1714;
+      --text2: #6b6459;
+      --text3: #a39b8e;
+      --accent: #c8572a;
+      --accent-light: #f5ede8;
+      --border: rgba(26,23,20,0.1);
+      --border2: rgba(26,23,20,0.18);
+      --card-radius: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141210;
+        --bg2: #1e1b18;
+        --bg3: #282420;
+        --text: #f0ece4;
+        --text2: #a09080;
+        --text3: #6b5f54;
+        --accent: #e0724a;
+        --accent-light: #2a1a12;
+        --border: rgba(240,236,228,0.08);
+        --border2: rgba(240,236,228,0.15);
+      }
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding-top: calc(var(--safe-top) + 16px);
+      padding-bottom: calc(var(--safe-bottom) + 16px);
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 18px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .date-chip {
+      font-size: 12px;
+      color: var(--text2);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 5px 12px;
+    }
+
+    /* Category tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 18px;
+      padding-bottom: 2px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex-shrink: 0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text2);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Main card */
+    .card {
+      flex: 1;
+      background: var(--bg2);
+      border-radius: var(--card-radius);
+      border: 1px solid var(--border);
+      padding: 28px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: opacity 0.2s ease;
+    }
+
+    .card.fading { opacity: 0; transform: translateY(6px); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 100px;
+    }
+
+    .counter-chip {
+      font-size: 12px;
+      color: var(--text3);
+      background: var(--bg3);
+      border-radius: 100px;
+      padding: 5px 11px;
+    }
+
+    .fact-title {
+      font-family: 'Lora', serif;
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .fact-body {
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--text2);
+      flex: 1;
+    }
+
+    .highlight-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .highlight-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .highlight-text {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text2);
+    }
+
+    /* Bottom bar */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+
+    .streak-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .streak-number {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .streak-label {
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    .next-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--bg);
+      background: var(--text);
+      border: none;
+      border-radius: 100px;
+      padding: 14px 28px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .next-btn:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    /* Loading */
+    .loading {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text3);
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--text2);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Install banner */
+    .install-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent-light);
+      border: 1px solid rgba(200,87,42,0.2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text2);
+    }
+
+    .install-banner.visible { display: flex; }
+
+    .install-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .install-dismiss {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: var(--text3);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <span class="logo">daily curiosity</span>
+    <span class="date-chip" id="date-chip"></span>
+  </div>
+
+  <div id="install-banner" class="install-banner">
+    <span class="install-icon">📲</span>
+    <span>Tap <strong>Share → Add to Home Screen</strong> to install this app</span>
+    <button class="install-dismiss" onclick="dismissBanner()">×</button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-cat="all">All</button>
+    <button class="tab" data-cat="machines">Machines</button>
+    <button class="tab" data-cat="nature">Nature</button>
+    <button class="tab" data-cat="body">Your body</button>
+    <button class="tab" data-cat="everyday">Everyday</button>
+  </div>
+
+  <div class="card" id="card">
+    <div class="loading" id="loader">
+      <div class="spinner"></div>
+      <span>Loading today's curiosity…</span>
+    </div>
+    <div id="fact-view" style="display:none; flex-direction:column; flex:1;">
+      <div class="card-top">
+        <span class="badge" id="badge"></span>
+        <span class="counter-chip" id="counter-chip"></span>
+      </div>
+      <h2 class="fact-title" id="fact-title"></h2>
+      <p class="fact-body" id="fact-body"></p>
+      <div class="highlight-box">
+        <p class="highlight-label">The kicker</p>
+        <p class="highlight-text" id="fact-highlight"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="streak-info">
+      <span class="streak-number" id="streak-num">0</span>
+      <span class="streak-label">facts today</span>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="loadFact()">Next fact →</button>
+  </div>
+
+</div>
+
+<script>
+const FACTS = [
+  {cat:"machines", color:"#ddeeff", textColor:"#1a4a7a", label:"Machines", title:"How a car transmission works", body:"Your car engine spins really fast — always. The transmission's job is to take that constant spinning and send the right amount of power to your wheels depending on your speed. Low gears give you more force but less speed (great for starting or climbing hills). High gears give you more speed but less force.", highlight:"Think of it like riding a bike: easy gear going uphill, hard gear on flat roads."},
+  {cat:"machines", color:"#ddeeff", textColor:"#1a4a7a", label:"Machines", title:"How a plane stays in the air", body:"It's all about wing shape. The top of a wing is curved, the bottom is flat. Air moving over the top travels faster, which creates lower pressure above the wing. Higher pressure below pushes up — that's lift. The engines push the plane forward fast enough to keep that pressure difference going constantly.", highlight:"You're riding a pressure trick played on air molecules at 500 mph."},
+  {cat:"machines", color:"#ddeeff", textColor:"#1a4a7a", label:"Machines", title:"How a refrigerator keeps things cold", body:"A fridge doesn't make cold — it moves heat out. A fluid called refrigerant circulates through coils, absorbing heat from inside your fridge as it evaporates, then getting compressed and releasing that heat out the back.", highlight:"The warm coils at the back of your fridge are where your food's heat is being dumped."},
+  {cat:"machines", color:"#ddeeff", textColor:"#1a4a7a", label:"Machines", title:"How an elevator knows where to stop", body:"Modern elevators use a computer that tracks the car's exact position using an encoder — essentially counting rotations of the cable drum. When you press a floor, the system calculates exactly how far to travel and cuts power to the motor at precisely the right moment.", highlight:"The doors don't open until sensors confirm the floor of the elevator is level with the floor outside — within millimeters."},
+  {cat:"everyday", color:"#d4f0e0", textColor:"#1a5c38", label:"Everyday things", title:"How a microwave heats food", body:"Microwaves don't heat food from the outside in — they make water molecules inside your food vibrate extremely fast. That vibration creates friction, which creates heat from the inside out. That's why food can be piping hot in the center but the plate stays cool.", highlight:"Ceramic plates don't heat up because they have almost no water molecules."},
+  {cat:"everyday", color:"#d4f0e0", textColor:"#1a5c38", label:"Everyday things", title:"Why ice floats in water", body:"Almost every liquid is denser than its solid form — but water is the odd one out. When water freezes, its molecules arrange into a crystal lattice with lots of open space, making it less dense than liquid water. So it floats.", highlight:"This quirk is why fish survive winter — liquid water stays under the ice layer, and they live in it."},
+  {cat:"everyday", color:"#d4f0e0", textColor:"#1a5c38", label:"Everyday things", title:"How Wi-Fi travels through walls", body:"Wi-Fi is just radio waves — invisible energy moving through the air and walls. Your router broadcasts waves, your device picks them up. Walls slow the signal because the material absorbs or reflects some of the energy, which is why it weakens with distance.", highlight:"Your Wi-Fi and your microwave oven use the same 2.4 GHz frequency — that's why they can sometimes interfere with each other."},
+  {cat:"everyday", color:"#d4f0e0", textColor:"#1a5c38", label:"Everyday things", title:"Why onions make you cry", body:"When you cut an onion, you break cells that release sulfur compounds. These react with enzymes in the onion to form a gas that rises and reacts with the moisture in your eyes, forming a mild sulfuric acid. Your eyes respond by producing tears to wash it away.", highlight:"Chilling onions before cutting slows the chemical reaction, giving you more time before the gas reaches your eyes."},
+  {cat:"nature", color:"#fdefd4", textColor:"#7a4a10", label:"Nature", title:"How trees know to drop their leaves", body:"As days get shorter in autumn, trees detect the change in light — not temperature. This triggers them to stop producing chlorophyll, the green pigment. Without it, the yellow and orange pigments that were always there become visible. Then the tree seals off each leaf and drops it to conserve water through winter.", highlight:"The red and purple colors are actually made fresh in autumn — they act as a tree's sunscreen for the last stretch."},
+  {cat:"nature", color:"#fdefd4", textColor:"#7a4a10", label:"Nature", title:"How lightning works", body:"Storm clouds build up electrical charge — positive at the top, negative at the bottom. When the difference gets large enough, electricity jumps to equalize it. Lightning doesn't just come down from the sky — an invisible leader reaches down from the cloud while a charge rises up from the ground to meet it.", highlight:"The bright flash you see is actually the return stroke — electricity traveling back upward at nearly the speed of light."},
+  {cat:"nature", color:"#fdefd4", textColor:"#7a4a10", label:"Nature", title:"How birds navigate during migration", body:"Birds use multiple systems simultaneously: the position of the sun, the stars at night, and Earth's magnetic field. Special cells in their eyes may detect magnetic fields directly — like a built-in compass. They also memorize landmarks and listen to low-frequency sounds we can't hear.", highlight:"Some species can detect polarized light, letting them navigate even on completely overcast days."},
+  {cat:"nature", color:"#fdefd4", textColor:"#7a4a10", label:"Nature", title:"Why the sky is blue", body:"Sunlight is actually a mix of all colors. When it enters our atmosphere, it collides with air molecules. Blue light has a shorter wavelength and scatters in all directions much more easily than red or yellow. So wherever you look in the sky, scattered blue light is what reaches your eyes.", highlight:"At sunset, light travels through much more atmosphere to reach you, so blue scatters away and only the red and orange survive."},
+  {cat:"body", color:"#f0ddf5", textColor:"#5a1a7a", label:"Your body", title:"Why you get goosebumps", body:"Goosebumps are inherited from our hairier ancestors. When they got cold or scared, tiny muscles at the base of each hair would contract, fluffing up their fur to trap warmth or make them look bigger to predators. We lost most of the fur but kept the reflex.", highlight:"They're essentially a glitch — a feature that no longer does what it was built to do."},
+  {cat:"body", color:"#f0ddf5", textColor:"#5a1a7a", label:"Your body", title:"Why yawning is contagious", body:"Even thinking about yawning can trigger one — as you may have just noticed. The leading theory is that yawning is a social bonding signal. People with stronger empathy tend to catch yawns more easily, and chimps and dogs do it too.", highlight:"Contagious yawning typically doesn't develop in kids until around age 4–5, roughly when empathy kicks in."},
+  {cat:"body", color:"#f0ddf5", textColor:"#5a1a7a", label:"Your body", title:"Why you can't tickle yourself", body:"When you move your own hand toward your body, your brain predicts the sensation and dampens it — a process called predictive coding. Surprise is what makes tickling work. Since you already know exactly what's coming, your cerebellum cancels the response before it happens.", highlight:"Brain scans show the tickle-response area simply doesn't light up when the touch is self-inflicted."},
+  {cat:"body", color:"#f0ddf5", textColor:"#5a1a7a", label:"Your body", title:"Why your stomach growls", body:"That rumbling isn't just hunger — it happens after meals too. Your digestive system is always moving food and gas through using muscle contractions. When your stomach is empty, those same contractions just move air around, which creates the gurgling sound. It's your gut doing its job.", highlight:"The medical term for stomach growling is borborygmus — one of the few words that sounds exactly like what it describes."},
+];
+
+let seenToday = 0;
+let activeCategory = "all";
+let lastIndex = -1;
+
+function getFiltered() {
+  return activeCategory === "all" ? FACTS : FACTS.filter(f => f.cat === activeCategory);
+}
+
+function formatDate() {
+  return new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+document.getElementById('date-chip').textContent = formatDate();
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeCategory = tab.dataset.cat;
+    lastIndex = -1;
+    loadFact();
+  });
+});
+
+function loadFact() {
+  const card = document.getElementById('card');
+  const loader = document.getElementById('loader');
+  const factView = document.getElementById('fact-view');
+
+  card.classList.add('fading');
+
+  setTimeout(() => {
+    const pool = getFiltered();
+    let idx;
+    do { idx = Math.floor(Math.random() * pool.length); } while (pool.length > 1 && idx === lastIndex);
+    lastIndex = idx;
+    const f = pool[idx];
+
+    document.getElementById('badge').textContent = f.label;
+    document.getElementById('badge').style.background = f.color;
+    document.getElementById('badge').style.color = f.textColor;
+    document.getElementById('fact-title').textContent = f.title;
+    document.getElementById('fact-body').textContent = f.body;
+    document.getElementById('fact-highlight').textContent = f.highlight;
+
+    seenToday++;
+    document.getElementById('streak-num').textContent = seenToday;
+    document.getElementById('counter-chip').textContent = `${idx + 1} of ${pool.length}`;
+
+    loader.style.display = 'none';
+    factView.style.display = 'flex';
+    card.classList.remove('fading');
+    card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+  }, 220);
+}
+
+// Install banner: show on iOS Safari if not in standalone mode
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+function isStandalone() {
+  return window.navigator.standalone === true;
+}
+function dismissBanner() {
+  document.getElementById('install-banner').classList.remove('visible');
+  localStorage.setItem('banner-dismissed', '1');
+}
+
+if (isIOS() && !isStandalone() && !localStorage.getItem('banner-dismissed')) {
+  document.getElementById('install-banner').classList.add('visible');
+}
+
+loadFact();
+
+// Service Worker registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
